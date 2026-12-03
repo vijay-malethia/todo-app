@@ -6,6 +6,7 @@ dotenv.config();
 const connectDB = require("./config/database");
 const authRoutes = require("./routes/auth.route");
 const userRoutes = require("./routes/user.routes");
+const todoRoutes = require("./routes/todo.routes");
 
 const app = express();
 
@@ -21,6 +22,9 @@ app.use("/api/auth", authRoutes);
 
 // User Routes
 app.use("/api", userRoutes);
+
+// Todo Routes
+app.use("/api/todos", todoRoutes);
 
 // Default route
 app.get("/", (req, res) => {
