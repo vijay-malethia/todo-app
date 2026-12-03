@@ -1,0 +1,4 @@
+- Routes: API endpoints.
+- Controllers: HTTP request and response handling.
+- Services: Business logic.
+- Models: Database operations.
