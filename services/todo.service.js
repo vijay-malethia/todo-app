@@ -12,8 +12,36 @@ const createTodo = async (todoData, userId) => {
 };
 
 // Get all todos belonging to one user
-const getUserTodos = async (userId) => {
-  return await Todo.find({ user: userId }).sort({ createdAt: -1 });
+const getUserTodos = async (userId, page = 1, limit = 10, search = "") => {
+  const skip = (page - 1) * limit;
+
+  const filter = {
+    user: userId,
+  };
+
+  if (search) {
+    filter.title = {
+      $regex: search,
+      $option: "i",
+    };
+  }
+
+  const [todos, totalCount] = await Promise.all([
+    Todo.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
+    await Todo.countDocuments({
+      user: userId,
+    }),
+  ]);
+
+  return {
+    pagination: {
+      totalCount,
+      currentPage: page,
+      totalPages: Math.ceil(totalCount / limit),
+      limit,
+    },
+    todos,
+  };
 };
 
 // Get one todo belonging to one user

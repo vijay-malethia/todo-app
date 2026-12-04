@@ -53,12 +53,16 @@ const create = async (req, res) => {
 // Get all todos
 const getAll = async (req, res) => {
   try {
-    const todos = await getUserTodos(req.user._id);
+    const page = Math.max(1, parseInt(req.query.page) || 1);
 
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 10));
+
+    const search = req.query.search?.trim() || "";
+    console.log(req.query);
+    const todos = await getUserTodos(req.user._id, page, limit, search);
     return res.status(200).json({
       success: true,
-      count: todos.length,
-      todos,
+      ...todos,
     });
   } catch (error) {
     console.error("Get todos error:", error);
