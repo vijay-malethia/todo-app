@@ -27,6 +27,19 @@ const todoSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    toJSON: {
+      transform: (doc, ret) => {
+        return {
+          id: ret._id.toString(),
+          title: ret.title,
+          description: ret.description,
+          isCompleted: ret.isCompleted,
+          user: ret.user,
+          createdAt: ret.createdAt,
+          updatedAt: ret.updatedAt,
+        };
+      },
+    },
   },
 );
 

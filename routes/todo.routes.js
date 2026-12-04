@@ -1,25 +1,36 @@
 const express = require("express");
 const router = express.Router();
 
-const todoController = require("../controllers/todo.controller");
 const protect = require("../middleware/auth.middleware");
 
-// All routes are protected
+const {
+  create,
+  getAll,
+  getOne,
+  update,
+  complete,
+  remove,
+} = require("../controllers/todo.controller");
+
+// All routes require authentication
 router.use(protect);
 
-// Create
-router.post("/", todoController.createTodo);
+// Create a todo
+router.post("/", create);
 
-// Get all
-router.get("/", todoController.getTodos);
+// Get all todos
+router.get("/", getAll);
 
-// Get single
-router.get("/:id", todoController.getTodoById);
+// Get one todo
+router.get("/:id", getOne);
 
-// Update
-router.put("/:id", todoController.updateTodo);
+// Update a todo
+router.put("/:id", update);
 
-// Delete
-router.delete("/:id", todoController.deleteTodo);
+// Update completion status
+router.patch("/:id/complete", complete);
+
+// Delete a todo
+router.delete("/:id", remove);
 
 module.exports = router;

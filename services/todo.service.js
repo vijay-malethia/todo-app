@@ -1,97 +1,74 @@
 const Todo = require("../models/todo.model");
 
-const createTodo = async (userId, todoData) => {
-  const { title, description } = todoData;
-
-  if (!title && !title.trim()) {
-    throw new Error("Todo title is required");
-  }
-
-  const todo = Todo.create({
-    title: title,
-    description: description,
+// Create a new todo
+const createTodo = async (todoData, userId) => {
+  const todo = await Todo.create({
+    title: todoData.title,
+    description: todoData.description || "",
     user: userId,
   });
 
   return todo;
 };
 
-const getTodos = async (userId) => {
-  const todos = await Todo.find({
-    user: userId,
-  }).sort({ createdAt: -1 });
-
-  return todos;
+// Get all todos belonging to one user
+const getUserTodos = async (userId) => {
+  return await Todo.find({ user: userId }).sort({ createdAt: -1 });
 };
 
+// Get one todo belonging to one user
 const getTodoById = async (todoId, userId) => {
-  const todo = await Todo.findOne({
+  return await Todo.findOne({
     _id: todoId,
     user: userId,
   });
-
-  if (!todo) {
-    throw new Error("Todo not found");
-  }
-
-  return todo;
 };
 
+// Update a todo
 const updateTodo = async (todoId, userId, updateData) => {
-  const allowedUpdates = {};
-
-  if (typeof updateData.title === "string") {
-    if (!updateData.title.trim()) {
-      throw new Error("Todo title cannot be empty");
-    }
-
-    allowedUpdates.title = updateData.title.trim();
-  }
-
-  if (typeof updateData.description === "string") {
-    allowedUpdates.description = updateData.description;
-  }
-
-  if (typeof updateData.isCompleted === "boolean") {
-    allowedUpdates.isCompleted = updateData.isCompleted;
-  }
-
-  const todo = await Todo.findOneAndUpdate(
+  return await Todo.findOneAndUpdate(
     {
       _id: todoId,
       user: userId,
     },
-    allowedUpdates,
+    updateData,
     {
       new: true,
       runValidators: true,
     },
   );
-
-  if (!todo) {
-    throw new Error("Todo not found");
-  }
-
-  return todo;
 };
 
+// Mark a todo complete or incomplete
+const toggleTodoCompletion = async (todoId, userId, isCompleted) => {
+  return await Todo.findOneAndUpdate(
+    {
+      _id: todoId,
+      user: userId,
+    },
+    {
+      isCompleted,
+    },
+    {
+      returnDocument: "after",
+      runValidators: true,
+    },
+  );
+};
+
+// Delete a todo
 const deleteTodo = async (todoId, userId) => {
-  const todo = await Todo.findOneAndDelete({
+  return await Todo.findOneAndDelete({
     _id: todoId,
     user: userId,
   });
-
-  if (!todo) {
-    throw new Error("Todo not found");
-  }
-
-  return todo;
 };
 
 module.exports = {
   createTodo,
-  getTodos,
+  getUserTodos,
   getTodoById,
   updateTodo,
+  toggleTodoCompletion,
   deleteTodo,
 };
