@@ -9,6 +9,8 @@ const {
   deleteTodo,
 } = require("../services/todo.service");
 
+const asyncHandler = require("../utils/asyncHandler");
+
 // Check whether a MongoDB ID is valid
 const isValidId = (id) => {
   return mongoose.Types.ObjectId.isValid(id);
@@ -51,28 +53,19 @@ const create = async (req, res) => {
 };
 
 // Get all todos
-const getAll = async (req, res) => {
-  try {
-    const page = Math.max(1, parseInt(req.query.page) || 1);
+const getAll = asyncHandler(async (req, res) => {
+  const page = Math.max(1, parseInt(req.query.page) || 1);
+  const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 10));
+  const search = req.query.search?.trim() || "";
+  console.log(req.query);
 
-    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 10));
-
-    const search = req.query.search?.trim() || "";
-    console.log(req.query);
-    const todos = await getUserTodos(req.user._id, page, limit, search);
-    return res.status(200).json({
-      success: true,
-      ...todos,
-    });
-  } catch (error) {
-    console.error("Get todos error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
-  }
-};
+  const todos = await getUserTodos(req.user._id, page, limit, search);
+  
+  return res.status(200).json({
+    success: true,
+    ...todos,
+  });
+});
 
 // Get one todo
 const getOne = async (req, res) => {
